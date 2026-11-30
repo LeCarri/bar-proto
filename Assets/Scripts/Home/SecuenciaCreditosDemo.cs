@@ -76,7 +76,7 @@ public class SecuenciaCreditosDemo : MonoBehaviour
         // Reseteamos el guardado al terminar el juego para la EVA
         if (SaveManager.Instance != null)
         {
-            SaveManager.Instance.ResetearProgresoParaNuevoJuego();
+            SaveManager.Instance.ResetProgress();
         }
 
         if (panelCierreNarrativo == null ||

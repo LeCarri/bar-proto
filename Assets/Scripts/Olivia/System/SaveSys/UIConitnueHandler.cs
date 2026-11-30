@@ -41,7 +41,7 @@ public class UIConitnueHandler : MonoBehaviour
     public void WipeData() 
     {
         if (SaveManager.Instance != null)
-            SaveManager.Instance.WipeData();
+            SaveManager.Instance.ResetProgress();
     }
 
 }

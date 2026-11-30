@@ -395,7 +395,7 @@ private void ShowFinalIntroPanel()
 {
     if (SaveManager.Instance != null)
     {
-        SaveManager.Instance.WipeData();
+        SaveManager.Instance.ResetProgress();
     }
 
     if (finalMusicAudioSource != null)
@@ -460,7 +460,7 @@ private IEnumerator ForceLoadHomeRoutine()
 
     if (SaveManager.Instance != null)
     {
-        SaveManager.Instance.WipeData();
+        SaveManager.Instance.ResetProgress();
     }
 
     SceneManager.LoadScene(homeSceneName);
@@ -543,7 +543,7 @@ private IEnumerator ForceLoadHomeRoutine()
 
     if (SaveManager.Instance != null)
     {
-        SaveManager.Instance.WipeData();
+        SaveManager.Instance.ResetProgress();
     }
 
     SceneManager.LoadScene("Home");

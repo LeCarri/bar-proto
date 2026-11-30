@@ -174,7 +174,7 @@ public class PauseManager : MonoBehaviour
     public void ReturnToMainMenu()
     {
         if (SaveManager.Instance != null)
-            SaveManager.Instance.SaveData();
+            SaveManager.Instance.SaveGame();
 
         Time.timeScale = 1f;
         isPaused = false;
@@ -186,7 +186,7 @@ public class PauseManager : MonoBehaviour
     public void QuitGame()
     {
         if (SaveManager.Instance != null)
-            SaveManager.Instance.SaveData();
+            SaveManager.Instance.SaveGame();
 
         Time.timeScale = 1f;
         Application.Quit();

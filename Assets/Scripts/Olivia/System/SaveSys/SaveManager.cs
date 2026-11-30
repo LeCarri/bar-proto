@@ -6,7 +6,7 @@ public class SaveManager : MonoBehaviour
 {
     public static SaveManager Instance;
 
-    private SaveData save;
+    private SaveData currentSaveData; // Evitamos el conflicto de nombres con el método SaveData()
     private string filePath;
 
     private void Awake()
@@ -23,7 +23,9 @@ public class SaveManager : MonoBehaviour
         }
 
         filePath = Path.Combine(Application.persistentDataPath, "Save.data");
-        save = new SaveData();
+        
+        // Cargamos los datos existentes al arrancar el juego
+        LoadData();
     }
 
     private void OnEnable()
@@ -36,23 +38,24 @@ public class SaveManager : MonoBehaviour
         SceneManager.sceneLoaded -= SaveOnLoadScene;
     }
 
-    public void SaveData()
+    public void SaveGame() // Cambiado de SaveData a SaveGame para evitar el solapamiento
     {
-        if (save == null)
-            save = new SaveData();
+        if (currentSaveData == null)
+            currentSaveData = new SaveData();
 
         int escenaActual = SceneManager.GetActiveScene().buildIndex;
 
-        if (escenaActual == 0)
-            escenaActual = 1;
+        // Tu lógica personalizada de escenas
+        if (escenaActual == 1)
+            escenaActual = 2;
 
-        save.currentAct = escenaActual;
+        currentSaveData.currentAct = escenaActual;
         WriteSave();
     }
 
     private void WriteSave()
     {
-        string jsonSave = JsonUtility.ToJson(save, true);
+        string jsonSave = JsonUtility.ToJson(currentSaveData, true);
         File.WriteAllText(filePath, jsonSave);
     }
 
@@ -61,55 +64,47 @@ public class SaveManager : MonoBehaviour
         if (scene.name == "Home")
             return;
 
-        SaveData();
-        Debug.Log("Escena guardada: " + save.currentAct);
+        SaveGame();
+        Debug.Log("Escena guardada: " + currentSaveData.currentAct);
     }
 
     public void LoadData()
     {
         if (!File.Exists(filePath))
         {
-            save = new SaveData();
+            currentSaveData = new SaveData();
             return;
         }
 
         string jsonSave = File.ReadAllText(filePath);
-        save = JsonUtility.FromJson<SaveData>(jsonSave);
+        currentSaveData = JsonUtility.FromJson<SaveData>(jsonSave);
 
-        if (save == null)
-            save = new SaveData();
+        if (currentSaveData == null)
+            currentSaveData = new SaveData();
     }
 
     public void LoadSave()
     {
         LoadData();
-        SceneManager.LoadScene(save.currentAct);
-        Debug.Log("Se cargaron los datos");
+        SceneManager.LoadScene(currentSaveData.currentAct);
+        Debug.Log("Se cargaron los datos y se cambió de escena.");
     }
 
     public int GetSavedAct()
     {
-        LoadData();
-        return save.currentAct;
+        return currentSaveData.currentAct; // Retorna directo de memoria para evitar lectura constante de disco
     }
 
-    public void WipeData()
+    public void ResetProgress(int initialSceneIndex = 2)
     {
-        save = new SaveData();
-        save.currentAct = 2;
+        currentSaveData = new SaveData();
+        currentSaveData.currentAct = initialSceneIndex;
 
         WriteSave();
 
-        Debug.Log("SAVE RESETEADO A ESCENA 1");
+        Debug.Log("Progreso reseteado a la escena: " + initialSceneIndex);
 
         if (UIConitnueHandler.Instance != null)
             UIConitnueHandler.Instance.UpdateText();
-    }
-    public void ResetearProgresoParaNuevoJuego()
-    {
-        save = new SaveData();
-        save.currentAct = 1; // O el índice de tu escena inicial real
-        WriteSave();
-        Debug.Log("Progreso reseteado para la siguiente partida.");
     }
 }
